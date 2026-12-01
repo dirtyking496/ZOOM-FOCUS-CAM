@@ -4,7 +4,6 @@ on:
   push:
     paths:
       - 'SSPACE_GESTURE_CAM-ANDROID-SOURCE.zip'
-      - '.github/workflows/android-apk.yml'
 permissions:
   contents: read
 jobs:
