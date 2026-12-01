@@ -1,0 +1,35 @@
+name: Build SSPACE Gesture Cam APK
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'SSPACE_GESTURE_CAM-ANDROID-SOURCE.zip'
+      - '.github/workflows/android-apk.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check source archive
+        run: test -f SSPACE_GESTURE_CAM-ANDROID-SOURCE.zip
+      - name: Extract source
+        run: |
+          unzip -q SSPACE_GESTURE_CAM-ANDROID-SOURCE.zip -d .
+          test -d SSPACE_GESTURE_CAM
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build debug APK
+        working-directory: SSPACE_GESTURE_CAM
+        run: gradle --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sspace-gesture-cam-debug-apk
+          path: SSPACE_GESTURE_CAM/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
